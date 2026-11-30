@@ -23,6 +23,12 @@ enum ProjectStatus {
   HIRED
   CLOSED
 }
+enum ProposalStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  WITHDRAWN
+}
 enum VerificationStatus {
   NOT_STARTED
   PENDING
@@ -44,6 +50,7 @@ model User {
   updatedAt        DateTime            @updatedAt
   freelancerProfile FreelancerProfile?
   clientProjects   Project[]           @relation("ClientProjects")
+  proposals        Proposal[]
 }
 model FreelancerProfile {
   id         String   @id @default(cuid())
@@ -68,12 +75,31 @@ model Project {
   budgetMax             Decimal?      @db.Decimal(12,2)
   currency              String        @default("USD")
   engagementType        String        @default("FIXED")
+  category              String?
   skills                String[]
   desiredInterviewCount Int           @default(5)
   interviewStartAt      DateTime?
   interviewTimezone     String?
   status                ProjectStatus @default(OPEN)
+  proposals             Proposal[]
   client                User          @relation("ClientProjects", fields: [clientId], references: [id], onDelete: Cascade)
   createdAt             DateTime      @default(now())
   updatedAt             DateTime      @updatedAt
+}
+model Proposal {
+  id           String         @id @default(cuid())
+  projectId    String
+  freelancerId String
+  coverLetter  String
+  price        Decimal        @db.Decimal(12,2)
+  currency     String         @default("USD")
+  deliveryDays Int
+  status       ProposalStatus @default(PENDING)
+  project      Project        @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  freelancer   User           @relation(fields: [freelancerId], references: [id], onDelete: Cascade)
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  @@unique([projectId, freelancerId])
+  @@index([freelancerId])
+  @@index([projectId, status])
 }
