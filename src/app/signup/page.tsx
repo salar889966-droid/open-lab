@@ -1,11 +1,11 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { BriefcaseBusiness, UserRound, ArrowLeft, ArrowRight } from "lucide-react";
 export default function Signup() {
-  const router = useRouter(); const params = useSearchParams();
-  const [role,setRole]=useState(params.get("role")==="client"?"CLIENT":"FREELANCER");
+  const router = useRouter();
+  const [role,setRole]=useState("FREELANCER");
   const [busy,setBusy]=useState(false); const [error,setError]=useState("");
   const [form,setForm]=useState({name:"",email:"",password:"",country:"",timezone:"",headline:"",bio:"",skills:"",hourlyRate:""});
   const change=(e:React.ChangeEvent<HTMLInputElement|HTMLTextAreaElement>)=>setForm({...form,[e.target.name]:e.target.value});
