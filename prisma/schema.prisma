@@ -1,0 +1,65 @@
+generator client { provider = "prisma-client-js" }
+datasource db { provider = "postgresql" url = env("DATABASE_URL") }
+enum UserRole { CLIENT FREELANCER ADMIN }
+enum MembershipPlan { FREE PLUS }
+enum ProjectStatus { DRAFT OPEN MATCHING SHORTLISTED INTERVIEWING HIRED CLOSED }
+enum VerificationStatus { NOT_STARTED PENDING VERIFIED REJECTED }
+model User {
+ id String @id @default(cuid())
+ email String @unique
+ legalName String
+ displayName String?
+ role UserRole
+ country String?
+ timezone String?
+ membership MembershipPlan @default(FREE)
+ verification VerificationStatus @default(NOT_STARTED)
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+ freelancerProfile FreelancerProfile?
+ clientProjects Project[] @relation("ClientProjects")
+}
+model FreelancerProfile {
+ id String @id @default(cuid())
+ userId String @unique
+ headline String?
+ bio String?
+ skills String[]
+ hourlyRate Decimal? @db.Decimal(10,2)
+ currency String @default("USD")
+ availability Json?
+ portfolio Json?
+ user User @relation(fields:[userId], references:[id], onDelete:Cascade)
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+}
+model Project {
+ id String @id @default(cuid())
+ clientId String
+ title String
+ brief String
+ budgetMin Decimal? @db.Decimal(12,2)
+ budgetMax Decimal? @db.Decimal(12,2)
+ currency String @default("USD")
+ skills String[]
+ desiredInterviewCount Int @default(10)
+ interviewStartAt DateTime?
+ interviewTimezone String?
+ status ProjectStatus @default(DRAFT)
+ client User @relation("ClientProjects", fields:[clientId], references:[id])
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+ candidates CandidateMatch[]
+}
+model CandidateMatch {
+ id String @id @default(cuid())
+ projectId String
+ freelancerId String
+ fitScore Int
+ rationale String
+ screeningStatus String @default("NOT_STARTED")
+ shortlistedAt DateTime?
+ project Project @relation(fields:[projectId], references:[id], onDelete:Cascade)
+ createdAt DateTime @default(now())
+ @@unique([projectId, freelancerId])
+}
