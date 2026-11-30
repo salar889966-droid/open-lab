@@ -1,9 +1,33 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSessionUser } from "@/lib/auth";
-import { ArrowLeft, MapPin, Clock3, UserRound } from "lucide-react";
+import { ArrowLeft, UserRound } from "lucide-react";
+import ProfileForm from "./profile-form";
+
 export const dynamic = "force-dynamic";
+
 export default async function ProfilePage() {
- const user=await getSessionUser(); if(!user) redirect("/login"); if(user.role!=="FREELANCER") redirect("/dashboard"); const p=user.freelancerProfile;
- return <main className="mx-auto min-h-screen max-w-4xl px-6 py-10"><Link href="/dashboard" className="text-sm text-slate-400"><ArrowLeft className="mr-2 inline" size={15}/>Dashboard</Link><div className="mt-8 rounded-3xl border border-white/10 bg-[#101727] p-8"><div className="flex flex-wrap items-center gap-4"><div className="grid h-16 w-16 place-items-center rounded-2xl bg-blue-300/15 text-2xl font-semibold text-blue-200"><UserRound/></div><div><div className="text-xs uppercase tracking-[.2em] text-blue-200">Freelancer profile</div><h1 className="mt-1 text-3xl font-semibold">{user.displayName||user.legalName}</h1><p className="mt-1 text-sm text-slate-400">{p?.headline||"Professional headline not added"}</p></div></div><div className="mt-8 grid gap-4 sm:grid-cols-2"><div className="rounded-xl border border-white/[.07] p-4"><div className="text-xs text-slate-500">Email</div><p className="mt-2">{user.email}</p></div><div className="rounded-xl border border-white/[.07] p-4"><div className="text-xs text-slate-500">Hourly rate</div><p className="mt-2">{p?.hourlyRate?.toString()?"$"+p.hourlyRate.toString()+" USD":"Not specified"}</p></div><div className="rounded-xl border border-white/[.07] p-4"><div className="text-xs text-slate-500"><MapPin className="mr-1 inline" size={13}/>Country</div><p className="mt-2">{user.country||"Not specified"}</p></div><div className="rounded-xl border border-white/[.07] p-4"><div className="text-xs text-slate-500"><Clock3 className="mr-1 inline" size={13}/>Timezone</div><p className="mt-2">{user.timezone||"Not specified"}</p></div></div><section className="mt-7"><h2 className="font-semibold">About</h2><p className="mt-3 whitespace-pre-line text-sm leading-7 text-slate-400">{p?.bio||"Add a summary of your experience, strengths and the outcomes you deliver."}</p></section><section className="mt-7"><h2 className="font-semibold">Skills</h2><div className="mt-3 flex flex-wrap gap-2">{p?.skills?.length?p.skills.map(s=><span key={s} className="rounded-full bg-blue-300/10 px-3 py-1.5 text-xs text-blue-100">{s}</span>):<span className="text-sm text-slate-500">No skills added yet.</span>}</div></section><div className="mt-8 rounded-xl border border-amber-300/15 bg-amber-300/[.05] p-4 text-sm text-amber-100/80">Profile editing, portfolio uploads and public profile URLs are not implemented yet. Your registration details are saved.</div></div></main>;
+  const user = await getSessionUser();
+  if (!user) redirect("/login");
+  if (user.role !== "FREELANCER") redirect("/dashboard");
+  const profile = user.freelancerProfile;
+  return <main className="mx-auto min-h-screen max-w-4xl px-6 py-10">
+    <Link href="/dashboard" className="text-sm text-slate-400"><ArrowLeft className="mr-2 inline" size={15}/>Dashboard</Link>
+    <div className="mt-8 rounded-3xl border border-white/10 bg-[#101727] p-8">
+      <div className="flex flex-wrap items-center gap-4">
+        <div className="grid h-16 w-16 place-items-center rounded-2xl bg-blue-300/15 text-2xl font-semibold text-blue-200"><UserRound/></div>
+        <div><div className="text-xs uppercase tracking-[.2em] text-blue-200">Freelancer profile</div><h1 className="mt-1 text-3xl font-semibold">Edit your professional profile</h1><p className="mt-1 text-sm text-slate-400">Keep your skills, rate and experience current for client discovery.</p></div>
+      </div>
+      <ProfileForm initial={{
+        displayName: user.displayName || user.legalName,
+        country: user.country || "",
+        timezone: user.timezone || "",
+        headline: profile?.headline || "",
+        bio: profile?.bio || "",
+        skills: profile?.skills || [],
+        hourlyRate: profile?.hourlyRate?.toString() || "",
+        currency: profile?.currency || "USD"
+      }}/>
+    </div>
+  </main>;
 }
