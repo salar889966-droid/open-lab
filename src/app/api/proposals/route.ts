@@ -33,6 +33,18 @@ export async function POST(request: NextRequest) {
   const parsed = schema.safeParse(body);
   if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Invalid proposal." }, { status: 400 });
   const d = parsed.data;
+
+  // Enforce membership application allowances on the server.
+  const now = new Date();
+  const dayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+  if (g.user.membership === "FREE") {
+    const usedToday = await prisma.proposal.count({ where: { freelancerId: g.user.id, createdAt: { gte: dayStart } } });
+    if (usedToday >= 1) return NextResponse.json({ error: "Your Free plan allows 1 application per day. Upgrade to Pro for 50 applications per month or Premium for unlimited applications." }, { status: 429 });
+  } else if (g.user.membership === "PRO") {
+    const usedThisMonth = await prisma.proposal.count({ where: { freelancerId: g.user.id, createdAt: { gte: monthStart } } });
+    if (usedThisMonth >= 50) return NextResponse.json({ error: "You have reached your Pro plan limit of 50 applications this month. Upgrade to Premium for unlimited applications." }, { status: 429 });
+  }
   const project = await prisma.project.findUnique({ where: { id: d.projectId }, select: { id: true, status: true, currency: true, clientId: true } });
   if (!project || project.status !== "OPEN") return NextResponse.json({ error: "This project is not open for proposals." }, { status: 404 });
   if (project.clientId === g.user.id) return NextResponse.json({ error: "You cannot bid on your own project." }, { status: 403 });
