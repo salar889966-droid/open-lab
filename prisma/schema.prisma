@@ -12,7 +12,8 @@ enum UserRole {
 }
 enum MembershipPlan {
   FREE
-  PLUS
+  PRO
+  PREMIUM
 }
 enum ProjectStatus {
   DRAFT
