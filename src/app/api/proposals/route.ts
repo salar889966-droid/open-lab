@@ -41,7 +41,7 @@ export async function POST(request: NextRequest) {
   if (g.user.membership === "FREE") {
     const usedToday = await prisma.proposal.count({ where: { freelancerId: g.user.id, createdAt: { gte: dayStart } } });
     if (usedToday >= 1) return NextResponse.json({ error: "Your Free plan allows 1 application per day. Upgrade to Pro for 50 applications per month or Premium for unlimited applications." }, { status: 429 });
-  } else if (g.user.membership === "PRO") {
+  } else if (g.user.membership === "PRO" || g.user.membership === "PLUS") {
     const usedThisMonth = await prisma.proposal.count({ where: { freelancerId: g.user.id, createdAt: { gte: monthStart } } });
     if (usedThisMonth >= 50) return NextResponse.json({ error: "You have reached your Pro plan limit of 50 applications this month. Upgrade to Premium for unlimited applications." }, { status: 429 });
   }
