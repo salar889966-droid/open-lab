@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getSessionUser } from "@/lib/auth";
+import { CATEGORIES } from "@/lib/marketplace";
 import { prisma } from "@/lib/prisma";
 export const runtime = "nodejs";
 const schema = z.object({
@@ -10,6 +11,7 @@ const schema = z.object({
   budgetMax: z.number().positive().optional().nullable(),
   currency: z.string().length(3).default("USD"),
   engagementType: z.enum(["FIXED", "HOURLY", "RETAINER"]).default("FIXED"),
+  category: z.enum(CATEGORIES).optional().nullable(),
   skills: z.array(z.string().trim().min(1).max(50)).max(20).default([]),
   desiredInterviewCount: z.number().int().min(1).max(20).default(5),
   interviewStartAt: z.string().optional().nullable(),
@@ -27,7 +29,7 @@ export async function POST(request: NextRequest) {
       clientId: user.id, title: d.title, brief: d.brief,
       budgetMin: d.budgetMin ?? undefined, budgetMax: d.budgetMax ?? undefined,
       currency: d.currency.toUpperCase(), engagementType: d.engagementType,
-      skills: d.skills, desiredInterviewCount: d.desiredInterviewCount,
+      category: d.category ?? undefined, skills: d.skills, desiredInterviewCount: d.desiredInterviewCount,
       interviewStartAt: d.interviewStartAt ? new Date(d.interviewStartAt) : undefined,
       interviewTimezone: d.interviewTimezone || undefined, status: "OPEN"
     }, select: { id: true, title: true, status: true, createdAt: true } });
