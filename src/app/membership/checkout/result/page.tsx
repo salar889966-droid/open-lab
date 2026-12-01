@@ -1,0 +1,6 @@
+import Link from "next/link";
+export default async function CheckoutResult({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
+  const params = await searchParams;
+  const failed = params.status === "failed";
+  return <main className="grid min-h-screen place-items-center bg-[#f7f9fc] px-5 text-slate-900"><section className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm"><div className={`mx-auto grid h-14 w-14 place-items-center rounded-full text-xl font-bold ${failed?"bg-red-100 text-red-700":"bg-emerald-100 text-emerald-700"}`}>{failed?"!":"…"}</div><h1 className="mt-5 text-2xl font-bold">{failed?"Payment not completed":"Payment submitted"}</h1><p className="mt-3 text-sm leading-6 text-slate-600">{failed?"Your payment was not completed. No paid membership has been activated. You can return and try again.":"Checkout.com has returned you to Job Station. Your membership will become active only after our server receives and verifies the payment-captured webhook."}</p><div className="mt-7 flex justify-center gap-3"><Link href="/membership" className="rounded-lg border border-slate-300 px-5 py-3 text-sm font-semibold">Membership plans</Link><Link href="/dashboard" className="rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white">Dashboard</Link></div></section></main>;
+}
